@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OracleToSpark — Free Oracle to Databricks SQL Converter</title>
+  <meta name="description" content="OracleToSpark: Convert Oracle SQL to Databricks Spark SQL instantly. Handles ROWNUM, NVL, DECODE, CONNECT BY, data types, and 30+ Oracle-specific functions. Free, no signup.">
+  <meta name="keywords" content="oracletospark, oracle to spark sql, oracle to databricks migration, oracle sql to spark sql, convert rownum to limit, nvl to coalesce, oracle databricks converter">
+  <meta property="og:title" content="OracleToSpark — Free Oracle to Databricks SQL Converter">
+  <meta property="og:description" content="OracleToSpark: Convert Oracle SQL to Databricks Spark SQL instantly. Free, no signup required.">
+  <link rel="canonical" href="https://oracletospark.io/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta property="og:image" content="https://oracletospark.io/og-image.svg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://oracletospark.io/">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ═══════════════ HEADER ═══════════════ -->
+<header>
+  <div class="hdr-logo">⚡ <em>OracleToSpark</em></div>
+  <div class="hdr-right">
+    <span class="tag">oracletospark.io · Free</span>
+    <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn" title="Toggle dark mode" aria-label="Toggle dark mode">☀️</button>
+    <a href="mailto:admin@oracletospark.io" class="btn-hdr">Need full migration help?</a>
+  </div>
+</header>
+
+<!-- ═══════════════ MAIN ═══════════════ -->
+<main>
+
+  <!-- HERO -->
+  <div class="hero-wrap">
+    <section class="hero">
+      <h1>Convert Oracle SQL to <em>Databricks SQL</em></h1>
+      <p class="hero-sub">The free Oracle → Databricks SQL converter. Handles ROWNUM, CONNECT BY, NVL, DECODE, SYSDATE, sequences, and 20+ Oracle-specific functions. No signup.</p>
+      <div class="badges">
+        <span class="badge">✓ No signup</span>
+        <span class="badge">✓ No data stored</span>
+        <span class="badge">✓ Instant</span>
+      </div>
+    </section>
+  </div>
+
+  <!-- TOOL -->
+  <div class="tool-section">
+    <div class="tool-controls">
+      <div>
+        <span class="ctl-label">Load a sample query: </span>
+        <select class="example-select" id="exampleSelect" onchange="loadExample(this.value)">
+          <option value="">— Select an example —</option>
+          <option value="1">1. Basic SELECT with ROWNUM &amp; NVL</option>
+          <option value="2">2. DECODE and date functions</option>
+          <option value="3">3. Oracle outer join (+) syntax</option>
+          <option value="4">4. CONNECT BY hierarchy</option>
+          <option value="5">5. CREATE TABLE — data types</option>
+        </select>
+      </div>
+      <span class="kbd-hint"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> to convert</span>
+    </div>
+
+    <div class="split-panel">
+
+      <!-- LEFT: Oracle Input -->
+      <div class="panel">
+        <div class="panel-label oracle">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>
+          Oracle SQL
+        </div>
+        <textarea id="oracleInput" spellcheck="false"
+          placeholder="SELECT * FROM employees&#10;WHERE ROWNUM &lt;= 10&#10;  AND NVL(salary, 0) &gt; 5000&#10;ORDER BY hire_date;"></textarea>
+        <p class="panel-hint">Paste any Oracle SQL — SELECT, INSERT, DDL, stored procedure fragments</p>
+        <button class="btn btn-convert" onclick="runConversion()">Convert →</button>
+      </div>
+
+      <!-- RIGHT: Spark Output -->
+      <div class="panel">
+        <div class="panel-label spark">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="13,2 3,14 12,14 11,22 21,10 12,10"/></svg>
+          Databricks / Spark SQL
+        </div>
+        <textarea id="sparkOutput" readonly spellcheck="false"
+          placeholder="Your converted SQL will appear here..."></textarea>
+        <div class="btn-row">
+          <button class="btn-copy" onclick="copyOutput()">⎘ Copy to Clipboard</button>
+          <button class="btn-clear" onclick="clearAll()">✕ Clear</button>
+        </div>
+        <div class="conversion-notes" id="conversionNotes">
+          <div class="notes-title">Conversion Notes</div>
+          <p class="note-muted">Conversion details will appear here after converting...</p>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- /tool-section -->
+
+  <!-- REFERENCE TABLE -->
+  <section class="section">
+    <h2 class="section-title">SQL Conversion Reference</h2>
+    <p class="section-sub">Complete reference for Oracle → Spark SQL conversions. Bookmark for quick lookup during your migration.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Oracle</th>
+            <th>Spark SQL / Databricks</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>SYSDATE</code></td><td><code>CURRENT_TIMESTAMP</code></td><td class="note-col">Direct replacement</td></tr>
+          <tr><td><code>SYSTIMESTAMP</code></td><td><code>CURRENT_TIMESTAMP</code></td><td class="note-col">Direct replacement</td></tr>
+          <tr><td><code>NVL(x, y)</code></td><td><code>COALESCE(x, y)</code></td><td class="note-col">Identical behavior</td></tr>
+          <tr><td><code>NVL2(x, y, z)</code></td><td><code>IF(x IS NOT NULL, y, z)</code></td><td class="note-col">Evaluates whether x is NOT NULL</td></tr>
+          <tr><td><code>DECODE(col, v1, r1, …, def)</code></td><td><code>CASE WHEN col=v1 THEN r1 … ELSE def END</code></td><td class="note-col">Last odd argument becomes ELSE</td></tr>
+          <tr><td><code>TO_DATE(str, fmt)</code></td><td><code>TO_DATE(str, fmt)</code></td><td class="note-col">Format syntax differs: Oracle YYYY → Spark yyyy, DD → dd</td></tr>
+          <tr><td><code>TO_CHAR(date, fmt)</code></td><td><code>DATE_FORMAT(date, fmt)</code></td><td class="note-col">Format strings differ significantly; verify each format mask</td></tr>
+          <tr><td><code>TO_NUMBER(x)</code></td><td><code>CAST(x AS DECIMAL)</code></td><td class="note-col">Specify precision/scale if known</td></tr>
+          <tr><td><code>TO_CLOB(x)</code></td><td><code>CAST(x AS STRING)</code></td><td class="note-col">Spark STRING is unbounded</td></tr>
+          <tr><td><code>VARCHAR2(n)</code></td><td><code>STRING</code></td><td class="note-col">No length limit needed in Spark</td></tr>
+          <tr><td><code>NUMBER(p, s)</code></td><td><code>DECIMAL(p, s)</code></td><td class="note-col">With precision and scale</td></tr>
+          <tr><td><code>NUMBER</code></td><td><code>BIGINT</code></td><td class="note-col">Without precision; use DECIMAL for fractional values</td></tr>
+          <tr><td><code>CLOB</code></td><td><code>STRING</code></td><td class="note-col">Spark STRING has no size limit</td></tr>
+          <tr><td><code>BLOB</code></td><td><code>BINARY</code></td><td class="note-col">Binary data type</td></tr>
+          <tr><td><code>DATE</code> (type)</td><td><code>TIMESTAMP</code></td><td class="note-col">Oracle DATE stores time; Spark DATE is date-only. Use TIMESTAMP to preserve time.</td></tr>
+          <tr><td><code>FROM DUAL</code></td><td><code>FROM (SELECT 1)</code></td><td class="note-col">Oracle dummy table for scalar queries</td></tr>
+          <tr><td><code>MINUS</code></td><td><code>EXCEPT</code></td><td class="note-col">Set subtraction operator</td></tr>
+          <tr><td><code>x &#124;&#124; y</code></td><td><code>CONCAT(x, y)</code></td><td class="note-col">Spark also supports || natively</td></tr>
+          <tr><td><code>SUBSTR(x, y, z)</code></td><td><code>SUBSTRING(x, y, z)</code></td><td class="note-col">Same argument order</td></tr>
+          <tr><td><code>INSTR(str, sub)</code></td><td><code>LOCATE(sub, str)</code></td><td class="note-col">Argument order is reversed!</td></tr>
+          <tr><td><code>LENGTHB(x)</code></td><td><code>LENGTH(x)</code></td><td class="note-col">Oracle byte count → Spark character count</td></tr>
+          <tr><td><code>TRUNC(date)</code></td><td><code>DATE_TRUNC('day', date)</code></td><td class="note-col">Truncate to day boundary</td></tr>
+          <tr><td><code>TRUNC(number)</code></td><td><code>TRUNCATE(number, 0)</code></td><td class="note-col">Truncate to integer</td></tr>
+          <tr><td><code>MOD(x, y)</code></td><td><code>x % y</code></td><td class="note-col">Modulo operator</td></tr>
+          <tr><td><code>CEIL(x)</code></td><td><code>CEILING(x)</code></td><td class="note-col">Ceiling function</td></tr>
+          <tr><td><code>LPAD / RPAD</code></td><td><code>LPAD / RPAD</code></td><td class="note-col">Identical in Spark</td></tr>
+          <tr><td><code>WHERE ROWNUM &lt;= N</code></td><td><code>LIMIT N</code></td><td class="note-col">Moved to end of query</td></tr>
+          <tr><td><code>ROWID</code></td><td><code>monotonically_increasing_id()</code></td><td class="note-col">No direct equivalent; consider row_number() OVER()</td></tr>
+          <tr><td><code>seq.NEXTVAL</code></td><td><code>— (manual)</code></td><td class="note-col">Use Delta sequences or monotonically_increasing_id()</td></tr>
+          <tr><td><code>seq.CURRVAL</code></td><td><code>— (not supported)</code></td><td class="note-col">No equivalent; requires redesign</td></tr>
+          <tr><td><code>CONNECT BY PRIOR</code></td><td><code>WITH RECURSIVE cte AS (…)</code></td><td class="note-col">Hierarchical queries must be rewritten as recursive CTEs</td></tr>
+          <tr><td><code>table.col = other.col(+)</code></td><td><code>LEFT JOIN</code></td><td class="note-col">Oracle (+) outer join → ANSI JOIN syntax</td></tr>
+          <tr><td><code>MERGE INTO … USING</code></td><td><code>MERGE INTO … USING</code></td><td class="note-col">Delta Lake supports MERGE; verify MATCHED/NOT MATCHED syntax</td></tr>
+          <tr><td><code>CREATE OR REPLACE</code></td><td><code>CREATE OR REPLACE</code></td><td class="note-col">Supported in Delta Lake</td></tr>
+          <tr><td><code>DBMS_OUTPUT.PUT_LINE</code></td><td><code>print() / display()</code></td><td class="note-col">Use Python/Scala notebook output functions</td></tr>
+          <tr><td><code>EXCEPTION / WHEN OTHERS</code></td><td><code>try/except (Python)</code></td><td class="note-col">PL/SQL exception blocks → Python/Scala wrapper code</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- LEAD CAPTURE -->
+  <section class="section lead-section">
+    <h2>Need Help With the Full Migration?</h2>
+    <p>Oracle-to-Databricks migrations typically take 3–6 months with traditional consultants. Our AI-powered approach cuts that to 3–6 weeks.</p>
+    <form class="contact-form" id="contactForm" onsubmit="submitForm(event)">
+      <div class="form-group">
+        <label for="cf-name">Name</label>
+        <input type="text" id="cf-name" name="name" placeholder="Your name" required autocomplete="name">
+      </div>
+      <div class="form-group">
+        <label for="cf-email">Email</label>
+        <input type="email" id="cf-email" name="email" placeholder="you@company.com" required autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label for="cf-msg">Tell us about your Oracle environment</label>
+        <textarea id="cf-msg" name="message" placeholder="Database size, number of schemas, key challenges..."></textarea>
+      </div>
+      <button type="submit" class="btn-submit" id="submitBtn">Get a Free Migration Assessment</button>
+      <p class="form-note">No commitment · Usually respond within 24 hours</p>
+      <div class="form-success" id="formSuccess">✓ Thanks! We'll be in touch within 24 hours.</div>
+    </form>
+  </section>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <p>OracleToSpark — built by an Oracle/Databricks migration specialist with 18 years of enterprise data experience.</p>
+  <div class="footer-links">
+    <a href="#">Privacy</a>
+    <a href="mailto:admin@oracletospark.io">Contact</a>
+  </div>
+  <p class="footer-disclaimer">This tool handles common SQL dialect differences. Complex PL/SQL, stored procedures, and business logic require manual review.</p>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script type="module" src="js/ui.js"></script>
+</body>
+</html>
